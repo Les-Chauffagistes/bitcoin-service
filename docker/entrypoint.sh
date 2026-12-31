@@ -56,6 +56,14 @@ print("postgresql://" + q(user) + ":" + q(password) + "@" + host + ":" + port + 
   unset DB_PASSWORD_FILE
 fi
 
+# Paiements désactivés : pas de base de données, donc ni migrations ni secrets de paiement.
+case "$(printenv PAYMENTS_ENABLED | tr '[:upper:]' '[:lower:]')" in
+  false|0|no|off)
+    log "Paiements désactivés : migrations ignorées."
+    exec python main.py
+    ;;
+esac
+
 # Migrations : Prisma pose lui-même un verrou consultatif, plusieurs réplicas qui démarrent
 # ensemble s'attendent. set -e : un échec arrête le conteneur.
 log "Application des migrations (prisma migrate deploy)..."
