@@ -6,6 +6,8 @@ from asyncio import new_event_loop, set_event_loop, Future, Task, create_task
 
 
 async def startup_checks():
+    if not settings.payments_enabled:
+        return
     from src.modules.db import db
     from src.utils.alerts import alert
     from src.v1.services.invoices import get_deriver
@@ -23,6 +25,8 @@ async def startup_checks():
 
 
 def start_workers() -> list[Task]:
+    if not settings.payments_enabled:
+        return []
     from src.modules.bitcoin_cli.instance import rpc, wallet_rpc
     from src.modules.db import db
     from src.v1.services.invoices import get_deriver
@@ -52,6 +56,8 @@ def start_workers() -> list[Task]:
 
 async def main():
     log.info("Démarrage du serveur...")
+    if not settings.payments_enabled:
+        log.info("Paiements désactivés : pas de base, de scanner ni de routes /v1/invoices")
     await startup_checks()
     workers = start_workers()  # noqa: F841 (références gardées : une tâche sans référence peut être collectée)
     
